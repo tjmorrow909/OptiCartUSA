@@ -16,20 +16,16 @@ import {
   X,
   Briefcase,
   Gift,
-  Cpu,
-  ShoppingBag,
-  Smile,
   Copy,
   Check,
 } from 'lucide-react';
-import { PRODUCTS, CATEGORIES, PERSONAS, FAQ_ITEMS, formatMoney } from './data/products.js';
+import { PRODUCTS, CATEGORIES, FAQ_ITEMS, formatMoney } from './data/products.js';
 import SetupFinder from './components/SetupFinder.jsx';
 import SavingsCalculator from './components/SavingsCalculator.jsx';
 import { QuickViewModal, CompareModal } from './components/Modals.jsx';
 
 export default function App() {
   const [activeCategory, setActiveCategory] = useState('All');
-  const [activePersona, setActivePersona] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('discount');
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -39,33 +35,14 @@ export default function App() {
   const [copiedId, setCopiedId] = useState(null);
 
   const featured = PRODUCTS.find((p) => p.featured) || PRODUCTS[0];
-  const currentPersona = PERSONAS.find((p) => p.id === activePersona) || PERSONAS[0];
 
-  const handleSelectPersona = (personaId) => {
-    setActivePersona(personaId);
-    const p = PERSONAS.find((x) => x.id === personaId);
-    if (p) setSortBy(p.sort);
-  };
-
-  const handleCopyShareNote = (item, mode) => {
-    const note =
-      mode === 'team'
-        ? `[Order Spec] ${item.name} — ${formatMoney(item.price)} (${item.badge}, Save ${formatMoney(item.originalPrice - item.price)}) | ${item.resolution} • ${item.power} • ${item.storage} | ${item.affLink}`
-        : `${item.name} (${formatMoney(item.price)}, ${item.badge}) — ${item.personaNote.gift} ${item.affLink}`;
+  const handleCopySpec = (item) => {
+    const text = `${item.name} — ${formatMoney(item.price)} (${item.badge}, Save ${formatMoney(item.originalPrice - item.price)}) | ${item.resolution} • ${item.power} • ${item.storage} | ${item.affLink}`;
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(note).catch(() => {});
+      navigator.clipboard.writeText(text).catch(() => {});
     }
     setCopiedId(item.id);
     setTimeout(() => setCopiedId((curr) => (curr === item.id ? null : curr)), 1800);
-  };
-
-  const personaIcon = (id) => {
-    if (id === 'buyer') return <ShoppingBag className="w-4 h-4" />;
-    if (id === 'enthusiast') return <Cpu className="w-4 h-4" />;
-    if (id === 'noob') return <Smile className="w-4 h-4" />;
-    if (id === 'team') return <Briefcase className="w-4 h-4" />;
-    if (id === 'gift') return <Gift className="w-4 h-4" />;
-    return <Sparkles className="w-4 h-4" />;
   };
 
   const filtered = useMemo(() => {
@@ -82,19 +59,11 @@ export default function App() {
     });
 
     const sorted = [...list];
-    sorted.sort((a, b) => {
-      if (activePersona !== 'all') {
-        const aMatch = a.personas.includes(activePersona) ? 1 : 0;
-        const bMatch = b.personas.includes(activePersona) ? 1 : 0;
-        if (aMatch !== bMatch) return bMatch - aMatch;
-      }
-      if (sortBy === 'discount') return b.discountPct - a.discountPct;
-      if (sortBy === 'price-asc') return a.price - b.price;
-      if (sortBy === 'price-desc') return b.price - a.price;
-      return 0;
-    });
+    if (sortBy === 'discount') sorted.sort((a, b) => b.discountPct - a.discountPct);
+    if (sortBy === 'price-asc') sorted.sort((a, b) => a.price - b.price);
+    if (sortBy === 'price-desc') sorted.sort((a, b) => b.price - a.price);
     return sorted;
-  }, [activeCategory, activePersona, searchQuery, sortBy]);
+  }, [activeCategory, searchQuery, sortBy]);
 
   const compareItems = useMemo(
     () => PRODUCTS.filter((p) => compareIds.includes(p.id)),
@@ -133,14 +102,15 @@ export default function App() {
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
             <a href="#deals" className="hover:text-white transition">Live Deals</a>
             <a href="#finder" className="hover:text-white transition">Setup Finder</a>
+            <a href="#calculator" className="hover:text-white transition">Savings Calc</a>
             <a href="#faq" className="hover:text-white transition">FAQ</a>
           </nav>
 
           <a
-            href="#finder"
+            href="#deals"
             className="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full brand-gradient-bg text-brand-canvas hover:brightness-110 transition shadow-glow-cta shrink-0"
           >
-            <Sparkles className="w-3.5 h-3.5" /> Find My Kit
+            Shop Live Deals
           </a>
         </div>
       </header>
@@ -159,7 +129,7 @@ export default function App() {
                 <span className="brand-gradient-text">Zero Monthly Fees.</span>
               </h1>
               <p className="text-slate-400 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 mb-7">
-                Skip guesswork and cloud subscriptions. Compare verified TP-Link Tapo bundles, match the right kit in 10 seconds, and check out directly on the official Tapo Store.
+                Everything in one place — whether you want to grab the top deal in seconds, compare 4K &amp; hub specs, buy for your crew to install, or pick an easy all-in-one gift.
               </p>
 
               <div className="flex flex-wrap justify-center lg:justify-start gap-3 mb-8">
@@ -173,32 +143,15 @@ export default function App() {
                   href="#finder"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-white/15 bg-white/[0.04] text-white font-bold text-sm hover:border-brand-cyanMid/50 transition"
                 >
-                  <Sparkles className="w-4 h-4 text-brand-cyan" /> Take 10s Setup Finder
+                  <Sparkles className="w-4 h-4 text-brand-cyan" /> 10s Setup Finder
                 </a>
               </div>
 
-              <div className="flex flex-wrap justify-center lg:justify-start gap-2 mb-6">
-                {PERSONAS.filter((p) => p.id !== 'all').map((p) => (
-                  <a
-                    key={p.id}
-                    href="#deals"
-                    onClick={() => handleSelectPersona(p.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-                      activePersona === p.id
-                        ? 'brand-gradient-bg text-brand-canvas border-transparent'
-                        : 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-brand-cyanMid/50 hover:text-white'
-                    }`}
-                  >
-                    {personaIcon(p.id)}
-                    {p.label}
-                  </a>
-                ))}
-              </div>
-
               <div className="flex flex-wrap justify-center lg:justify-start gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-300">
-                <span className="flex items-center gap-1.5"><Camera className="w-4 h-4 text-brand-cyanMid" /> 2K &amp; 4K Clarity</span>
+                <span className="flex items-center gap-1.5"><Camera className="w-4 h-4 text-brand-cyanMid" /> 2K &amp; 4K Specs</span>
                 <span className="flex items-center gap-1.5"><Sun className="w-4 h-4 text-brand-cyanMid" /> Solar &amp; Wire-Free</span>
-                <span className="flex items-center gap-1.5"><Home className="w-4 h-4 text-brand-cyanMid" /> Matter Compatible</span>
+                <span className="flex items-center gap-1.5"><Home className="w-4 h-4 text-brand-cyanMid" /> Zero Cloud Fees</span>
+                <span className="flex items-center gap-1.5"><Briefcase className="w-4 h-4 text-brand-cyanMid" /> Crew &amp; Gift Ready</span>
               </div>
             </div>
 
@@ -233,21 +186,28 @@ export default function App() {
                       <span className="text-2xl font-extrabold text-white">{formatMoney(featured.price)}</span>
                       <span className="text-xs text-slate-500 line-through ml-2">{formatMoney(featured.originalPrice)}</span>
                     </div>
-                    <button
-                      onClick={() => setSelectedProduct(featured)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-brand-cyanMid/45 bg-brand-cyanMid/10 text-brand-cyan text-xs font-bold hover:bg-brand-cyanMid/20 transition"
-                    >
-                      <Eye className="w-3.5 h-3.5" /> Quick View
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setSelectedProduct(featured)}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-white/15 bg-white/[0.04] text-slate-200 text-xs font-bold hover:border-brand-cyanMid/50 transition"
+                      >
+                        <Eye className="w-3.5 h-3.5" /> Specs
+                      </button>
+                      <a
+                        href={featured.affLink}
+                        target="_blank"
+                        rel="sponsored noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl brand-gradient-bg text-brand-canvas text-xs font-extrabold hover:brightness-110 transition shadow-glow-cta"
+                      >
+                        Shop <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </section>
-
-        {/* Interactive Setup Finder */}
-        <SetupFinder products={PRODUCTS} onSelectProduct={setSelectedProduct} />
 
         {/* Product Catalog */}
         <section id="deals" className="max-w-6xl mx-auto px-4 pb-16">
@@ -282,37 +242,6 @@ export default function App() {
                 <option value="price-asc">Sort: Price Low → High</option>
                 <option value="price-desc">Sort: Price High → Low</option>
               </select>
-            </div>
-          </div>
-
-          {/* Shop Your Way: 4-Persona Mode Switcher */}
-          <div className="rounded-2xl border border-white/10 bg-brand-surface/55 p-4 mb-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-brand-cyan">
-                Shop Your Way
-              </span>
-              <span className="text-xs text-slate-400">{currentPersona.banner}</span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-              {PERSONAS.map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => handleSelectPersona(p.id)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition ${
-                    activePersona === p.id
-                      ? 'border-brand-cyan bg-brand-cyan/15 text-white shadow-glow'
-                      : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
-                  }`}
-                >
-                  <span className={activePersona === p.id ? 'text-brand-cyan' : 'text-slate-400'}>
-                    {personaIcon(p.id)}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold leading-tight truncate">{p.label}</div>
-                    <div className="text-[10px] text-slate-400 truncate">{p.shortDesc}</div>
-                  </div>
-                </button>
-              ))}
             </div>
           </div>
 
@@ -377,13 +306,14 @@ export default function App() {
                           loading="lazy"
                           className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                         />
-                        <span className="opacity-0 group-hover:opacity-100 transition absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-brand-canvas/90 text-white shadow-md">
-                          <Eye className="w-3 h-3 text-brand-cyan" /> Quick View Specs
+                        <span className="opacity-0 group-hover:opacity-100 transition absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-brand-canvas/90 text-white shadow-md whitespace-nowrap">
+                          <Eye className="w-3 h-3 text-brand-cyan" /> Specs • Team • Gift Info
                         </span>
                       </div>
 
                       {/* Card Details */}
                       <div className="p-5 pb-4">
+                        {/* Spec & Savings Chips */}
                         <div className="flex flex-wrap gap-1.5 mb-2.5">
                           <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white/[0.06] text-slate-300">
                             {item.resolution}
@@ -403,17 +333,9 @@ export default function App() {
                           {item.name}
                         </h3>
                         <p className="text-xs text-slate-400 mb-3">{item.subtitle}</p>
-                        {activePersona !== 'all' && item.personaNote?.[activePersona] && (
-                          <div className="mb-3 rounded-xl border border-brand-cyanMid/25 bg-brand-cyanMid/[0.07] px-3 py-2">
-                            <div className="text-[10px] font-bold uppercase tracking-wider text-brand-cyan">
-                              {item.personaTag[activePersona]}
-                            </div>
-                            <p className="text-[11px] text-slate-200 mt-0.5 leading-snug">
-                              {item.personaNote[activePersona]}
-                            </p>
-                          </div>
-                        )}
-                        <ul className="space-y-1.5">
+
+                        {/* Plain-English Benefit Bullets */}
+                        <ul className="space-y-1.5 mb-3">
                           {item.highlights.slice(0, 3).map((feat, i) => (
                             <li key={i} className="flex items-start gap-2 text-xs text-slate-300">
                               <CheckCircle2 className="w-3.5 h-3.5 text-brand-cyanMid shrink-0 mt-0.5" />
@@ -421,9 +343,22 @@ export default function App() {
                             </li>
                           ))}
                         </ul>
+
+                        {/* Compact Unified Handoff Strip (Team + Gift) */}
+                        <div className="pt-2.5 border-t border-white/[0.07] space-y-1 text-[11px] text-slate-400">
+                          <div className="flex items-center gap-1.5 truncate">
+                            <Briefcase className="w-3 h-3 text-brand-cyan shrink-0" />
+                            <span className="truncate">{item.personaTag.team}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 truncate">
+                            <Gift className="w-3 h-3 text-brand-sky shrink-0" />
+                            <span className="truncate">{item.personaTag.gift}</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
 
+                    {/* Price + Unified Actions */}
                     <div className="mx-5 mb-5 pt-4 border-t border-white/10 space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <div>
@@ -443,32 +378,25 @@ export default function App() {
                       <div className="flex items-center justify-between gap-2 text-[11px]">
                         <button
                           onClick={() => toggleCompare(item.id)}
-                          className={`inline-flex items-center gap-1.5 font-semibold transition ${
+                          className={`inline-flex items-center gap-1 font-semibold transition ${
                             isComparing ? 'text-brand-cyan' : 'text-slate-400 hover:text-white'
                           }`}
                         >
                           <Scale className="w-3.5 h-3.5" />
-                          {isComparing ? 'Added to Compare' : 'Compare Kit'}
+                          {isComparing ? 'Comparing' : 'Compare'}
                         </button>
-                        {activePersona === 'gift' || activePersona === 'team' ? (
-                          <button
-                            onClick={() => handleCopyShareNote(item, activePersona)}
-                            className="inline-flex items-center gap-1 font-semibold text-brand-cyan hover:brightness-110 transition"
-                          >
-                            {copiedId === item.id ? (
-                              <><Check className="w-3 h-3" /> {activePersona === 'team' ? 'Copied Spec' : 'Copied Note'}</>
-                            ) : (
-                              <><Copy className="w-3 h-3" /> {activePersona === 'team' ? 'Copy Order Spec' : 'Copy Gift Note'}</>
-                            )}
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => setSelectedProduct(item)}
-                            className="font-semibold text-slate-400 hover:text-brand-cyan transition"
-                          >
-                            Full Specs →
-                          </button>
-                        )}
+                        <button
+                          onClick={() => handleCopySpec(item)}
+                          className="inline-flex items-center gap-1 font-semibold text-slate-400 hover:text-brand-cyan transition"
+                        >
+                          {copiedId === item.id ? <><Check className="w-3 h-3 text-brand-cyan" /> Copied</> : <><Copy className="w-3 h-3" /> Share Spec</>}
+                        </button>
+                        <button
+                          onClick={() => setSelectedProduct(item)}
+                          className="font-semibold text-slate-400 hover:text-brand-cyan transition"
+                        >
+                          Details →
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -478,8 +406,13 @@ export default function App() {
           )}
         </section>
 
+        {/* Interactive Setup Finder */}
+        <SetupFinder products={PRODUCTS} onSelectProduct={setSelectedProduct} />
+
         {/* Subscription Savings Calculator */}
-        <SavingsCalculator />
+        <div id="calculator">
+          <SavingsCalculator />
+        </div>
 
         {/* FAQ Accordion */}
         <section id="faq" className="max-w-4xl mx-auto px-4 pb-24">

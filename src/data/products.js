@@ -262,51 +262,6 @@ export const PRODUCTS = [
 
 export const CATEGORIES = ['All', 'Wireless', 'Solar', 'Bundles', 'Indoor/Outdoor', 'Smart Home'];
 
-export const PERSONAS = [
-  {
-    id: 'all',
-    label: 'All Shoppers',
-    shortDesc: 'Full catalog',
-    banner: 'Browse every curated Tapo bundle, compare specs side-by-side, or jump into the 10-second Setup Finder.',
-    sort: 'discount',
-  },
-  {
-    id: 'buyer',
-    label: 'Click & Buy',
-    shortDesc: 'Fastest best deals',
-    banner: 'Sorted by biggest markdowns first with direct official Tapo Store checkout links — zero fluff.',
-    sort: 'discount',
-  },
-  {
-    id: 'enthusiast',
-    label: 'Enthusiast',
-    shortDesc: 'Specs & local hub',
-    banner: 'Highlighting 4K sensors, H500 CentralHub local architecture, dual-lens optics, and side-by-side comparison.',
-    sort: 'price-desc',
-  },
-  {
-    id: 'noob',
-    label: 'First-Timer',
-    shortDesc: 'Simple & no wiring',
-    banner: 'Plain-English picks with easy setup, no electrician needed, and $0/month storage fees.',
-    sort: 'price-asc',
-  },
-  {
-    id: 'team',
-    label: 'Team / Investor',
-    shortDesc: 'Buy for your crew',
-    banner: 'Turnkey bundles with zero monthly OpEx — order once and send the spec list straight to your installer or team.',
-    sort: 'discount',
-  },
-  {
-    id: 'gift',
-    label: 'Gift Buyer',
-    shortDesc: 'Buying for someone else',
-    banner: 'All-in-one boxes and everyday crowd-pleasers — great for parents, new homes, and pet owners.',
-    sort: 'discount',
-  },
-];
-
 export const FAQ_ITEMS = [
   {
     q: 'Do Tapo cameras really work with zero monthly fees?',

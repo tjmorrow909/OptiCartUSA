@@ -1,8 +1,24 @@
-import React, { useEffect } from 'react';
-import { X, CheckCircle2, ExternalLink, ShieldCheck, Star } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  X,
+  CheckCircle2,
+  ExternalLink,
+  ShieldCheck,
+  Star,
+  Briefcase,
+  Gift,
+  Copy,
+  Check,
+} from 'lucide-react';
 import { formatMoney } from '../data/products.js';
 
 export function QuickViewModal({ product, onClose }) {
+  const [copiedMode, setCopiedMode] = useState(null);
+
+  useEffect(() => {
+    setCopiedMode(null);
+  }, [product]);
+
   useEffect(() => {
     if (!product) return;
     const onKey = (e) => {
@@ -14,6 +30,18 @@ export function QuickViewModal({ product, onClose }) {
 
   if (!product) return null;
   const savings = product.originalPrice - product.price;
+
+  const handleCopy = (mode) => {
+    const text =
+      mode === 'team'
+        ? `[Order Spec] ${product.name} — ${formatMoney(product.price)} (${product.badge}, Save ${formatMoney(savings)}) | ${product.resolution} • ${product.power} • ${product.storage} | ${product.affLink}`
+        : `${product.name} (${formatMoney(product.price)}, ${product.badge}) — ${product.personaNote?.gift || product.subtitle} ${product.affLink}`;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    setCopiedMode(mode);
+    setTimeout(() => setCopiedMode((curr) => (curr === mode ? null : curr)), 1800);
+  };
 
   return (
     <div
@@ -60,6 +88,7 @@ export function QuickViewModal({ product, onClose }) {
 
             <p className="text-xs text-slate-300 leading-relaxed mt-3">{product.summary}</p>
 
+            {/* Technical Specs Grid (Enthusiasts) */}
             <div className="grid grid-cols-2 gap-2 mt-4">
               <div className="rounded-xl bg-white/[0.04] border border-white/10 p-2.5">
                 <div className="text-[10px] uppercase tracking-wider text-slate-500">Resolution</div>
@@ -79,6 +108,7 @@ export function QuickViewModal({ product, onClose }) {
               </div>
             </div>
 
+            {/* Key Benefits (First-Timers & Enthusiasts) */}
             <ul className="space-y-1.5 mt-4">
               {product.highlights.map((feat, i) => (
                 <li key={i} className="flex items-start gap-2 text-xs text-slate-300">
@@ -87,6 +117,41 @@ export function QuickViewModal({ product, onClose }) {
                 </li>
               ))}
             </ul>
+
+            {/* Unified Handoff Notes (Team / Investor + Gift Buyer) */}
+            {product.personaNote && (
+              <div className="grid grid-cols-1 gap-2 mt-4">
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-brand-cyan">
+                      <Briefcase className="w-3 h-3" /> For Teams &amp; Properties
+                    </div>
+                    <p className="text-[11px] text-slate-300 leading-snug mt-0.5">{product.personaNote.team}</p>
+                  </div>
+                  <button
+                    onClick={() => handleCopy('team')}
+                    className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-white/15 text-[10px] font-bold text-slate-200 hover:border-brand-cyanMid/50 hover:text-white transition"
+                  >
+                    {copiedMode === 'team' ? <><Check className="w-3 h-3 text-brand-cyan" /> Copied</> : <><Copy className="w-3 h-3" /> Spec</>}
+                  </button>
+                </div>
+
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-brand-sky">
+                      <Gift className="w-3 h-3" /> Buying as a Gift
+                    </div>
+                    <p className="text-[11px] text-slate-300 leading-snug mt-0.5">{product.personaNote.gift}</p>
+                  </div>
+                  <button
+                    onClick={() => handleCopy('gift')}
+                    className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-white/15 text-[10px] font-bold text-slate-200 hover:border-brand-cyanMid/50 hover:text-white transition"
+                  >
+                    {copiedMode === 'gift' ? <><Check className="w-3 h-3 text-brand-cyan" /> Copied</> : <><Copy className="w-3 h-3" /> Note</>}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="pt-4 border-t border-white/10 space-y-3">
