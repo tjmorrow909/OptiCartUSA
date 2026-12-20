@@ -14,6 +14,7 @@ import {
   Sparkles,
   ArrowDown,
   X,
+  Briefcase,
   Gift,
   Cpu,
   ShoppingBag,
@@ -46,8 +47,11 @@ export default function App() {
     if (p) setSortBy(p.sort);
   };
 
-  const handleCopyGiftNote = (item) => {
-    const note = `${item.name} (${formatMoney(item.price)}, ${item.badge}) — ${item.personaNote.gift} ${item.affLink}`;
+  const handleCopyShareNote = (item, mode) => {
+    const note =
+      mode === 'team'
+        ? `[Order Spec] ${item.name} — ${formatMoney(item.price)} (${item.badge}, Save ${formatMoney(item.originalPrice - item.price)}) | ${item.resolution} • ${item.power} • ${item.storage} | ${item.affLink}`
+        : `${item.name} (${formatMoney(item.price)}, ${item.badge}) — ${item.personaNote.gift} ${item.affLink}`;
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(note).catch(() => {});
     }
@@ -59,6 +63,7 @@ export default function App() {
     if (id === 'buyer') return <ShoppingBag className="w-4 h-4" />;
     if (id === 'enthusiast') return <Cpu className="w-4 h-4" />;
     if (id === 'noob') return <Smile className="w-4 h-4" />;
+    if (id === 'team') return <Briefcase className="w-4 h-4" />;
     if (id === 'gift') return <Gift className="w-4 h-4" />;
     return <Sparkles className="w-4 h-4" />;
   };
@@ -288,7 +293,7 @@ export default function App() {
               </span>
               <span className="text-xs text-slate-400">{currentPersona.banner}</span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
               {PERSONAS.map((p) => (
                 <button
                   key={p.id}
@@ -445,12 +450,16 @@ export default function App() {
                           <Scale className="w-3.5 h-3.5" />
                           {isComparing ? 'Added to Compare' : 'Compare Kit'}
                         </button>
-                        {activePersona === 'gift' ? (
+                        {activePersona === 'gift' || activePersona === 'team' ? (
                           <button
-                            onClick={() => handleCopyGiftNote(item)}
+                            onClick={() => handleCopyShareNote(item, activePersona)}
                             className="inline-flex items-center gap-1 font-semibold text-brand-cyan hover:brightness-110 transition"
                           >
-                            {copiedId === item.id ? <><Check className="w-3 h-3" /> Copied Note</> : <><Copy className="w-3 h-3" /> Copy Gift Note</>}
+                            {copiedId === item.id ? (
+                              <><Check className="w-3 h-3" /> {activePersona === 'team' ? 'Copied Spec' : 'Copied Note'}</>
+                            ) : (
+                              <><Copy className="w-3 h-3" /> {activePersona === 'team' ? 'Copy Order Spec' : 'Copy Gift Note'}</>
+                            )}
                           </button>
                         ) : (
                           <button
