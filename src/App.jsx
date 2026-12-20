@@ -22,7 +22,7 @@ import {
 import { PRODUCTS, CATEGORIES, FAQ_ITEMS, formatMoney } from './data/products.js';
 import SetupFinder from './components/SetupFinder.jsx';
 import SavingsCalculator from './components/SavingsCalculator.jsx';
-import { QuickViewModal, CompareModal } from './components/Modals.jsx';
+import { QuickViewModal, CompareModal, InfoModal } from './components/Modals.jsx';
 
 export default function App() {
   const [activeCategory, setActiveCategory] = useState('All');
@@ -33,6 +33,7 @@ export default function App() {
   const [showCompare, setShowCompare] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
   const [copiedId, setCopiedId] = useState(null);
+  const [legalModal, setLegalModal] = useState(null);
 
   const featured = PRODUCTS.find((p) => p.featured) || PRODUCTS[0];
 
@@ -122,7 +123,7 @@ export default function App() {
             {/* Left Copy */}
             <div className="lg:col-span-7 text-center lg:text-left">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-brand-cyanMid/35 bg-brand-cyanMid/10 text-brand-cyan text-xs font-semibold mb-5">
-                <Zap className="w-3.5 h-3.5" /> End of Year Markdowns — Up to 56% Off Select Kits
+                <Zap className="w-3.5 h-3.5" /> Live Featured Deals — Up to 56% Off Select Kits
               </div>
               <h1 className="text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight text-white mb-5 leading-[1.08]">
                 Pro Home Security.{' '}
@@ -289,17 +290,21 @@ export default function App() {
                     }`}
                   >
                     <div>
+                      {/* Card Header Strip (prevents badge overlap on 4K product photos) */}
+                      <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/10 bg-brand-canvas/70">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+                          {item.category}
+                        </span>
+                        <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full brand-gradient-bg text-brand-canvas shadow-sm">
+                          {item.badge}
+                        </span>
+                      </div>
+
                       {/* Product Photo */}
                       <div
                         className="relative bg-white aspect-[4/3] p-4 flex items-center justify-center overflow-hidden cursor-pointer"
                         onClick={() => setSelectedProduct(item)}
                       >
-                        <span className="absolute top-3 left-3 z-10 text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-brand-canvas/90 text-slate-200">
-                          {item.category}
-                        </span>
-                        <span className="absolute top-3 right-3 z-10 text-[11px] font-extrabold px-2.5 py-1 rounded-full brand-gradient-bg text-brand-canvas shadow-sm">
-                          {item.badge}
-                        </span>
                         <img
                           src={item.image}
                           alt={item.name}
@@ -492,14 +497,26 @@ export default function App() {
           onRemove={(id) => toggleCompare(id)}
         />
       )}
+      <InfoModal type={legalModal} onClose={() => setLegalModal(null)} />
 
       {/* Footer with FTC Affiliate Disclosure */}
       <footer className="border-t border-white/10 bg-brand-canvas/95 py-8 px-4 text-center text-xs text-slate-400">
-        <div className="max-w-4xl mx-auto space-y-2">
+        <div className="max-w-4xl mx-auto space-y-3">
           <p className="font-bold text-slate-200 flex items-center justify-center gap-2">
             <img src="/brand/favicon-32x32.png" alt="" className="w-4 h-4 rounded-sm" />
             OptiCart<span className="brand-gradient-text">USA</span> — Verified Security. Smart Deals.
           </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-300">
+            <button onClick={() => setLegalModal('privacy')} className="hover:text-brand-cyan transition">
+              Privacy Policy
+            </button>
+            <button onClick={() => setLegalModal('terms')} className="hover:text-brand-cyan transition">
+              Terms of Service
+            </button>
+            <button onClick={() => setLegalModal('contact')} className="hover:text-brand-cyan transition">
+              Contact
+            </button>
+          </div>
           <p>
             <strong className="text-slate-300">Affiliate Disclosure:</strong> As an independent TP-Link Tapo affiliate partner, we may earn a commission from qualifying purchases made through links on this site at no extra cost to you.
           </p>

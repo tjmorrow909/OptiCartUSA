@@ -40,7 +40,7 @@ export const PRODUCTS = [
       gift: 'Four cameras cover an entire home straight out of one box.',
     },
     personas: ['buyer', 'noob', 'team', 'gift'],
-    affLink: 'https://us.store.tapo.com/pages/best-deals',
+    affLink: 'https://us.store.tapo.com/products/magcam-2k-wireless-battery-powered-camera-tapo-c425-4-pack',
     featured: true,
   },
   {
@@ -84,7 +84,7 @@ export const PRODUCTS = [
       gift: 'Thoughtful gift for anyone who hates climbing ladders to charge cameras.',
     },
     personas: ['buyer', 'enthusiast', 'noob', 'team'],
-    affLink: 'https://us.store.tapo.com/pages/best-deals',
+    affLink: 'https://us.store.tapo.com/products/2-pack-solarcam-4k-ultra-hd-outdoor-security-camera-with-solar-panel-tapo-c460-kit',
   },
   {
     id: 'c660-h500',
@@ -127,7 +127,7 @@ export const PRODUCTS = [
       gift: 'A big-ticket, all-in-one security gift for new homeowners or family.',
     },
     personas: ['enthusiast', 'buyer', 'team', 'gift'],
-    affLink: 'https://us.store.tapo.com/pages/best-deals',
+    affLink: 'https://us.store.tapo.com/products/tapo-c660-kit-4pack-tapo-h500-bundle',
   },
   {
     id: 'd225-dl130',
@@ -170,7 +170,7 @@ export const PRODUCTS = [
       gift: 'No more lost keys or missed packages — everyone immediately uses this daily.',
     },
     personas: ['gift', 'team', 'noob', 'enthusiast'],
-    affLink: 'https://us.store.tapo.com/pages/best-deals',
+    affLink: 'https://us.store.tapo.com/products/tapo-d225-tapo-dl130-front-door-bundle',
   },
   {
     id: 'c246d-2pack',
@@ -213,7 +213,7 @@ export const PRODUCTS = [
       gift: 'Budget-friendly 2-pack for watching pets, nurseries, or a porch.',
     },
     personas: ['buyer', 'noob', 'team', 'enthusiast'],
-    affLink: 'https://us.store.tapo.com/pages/best-deals',
+    affLink: 'https://us.store.tapo.com/products/2-pack-2k-dual-lens-pan-tilt-indoor-outdoor-security-camera-tapo-c246d',
   },
   {
     id: 'rv50-omni',
@@ -256,7 +256,7 @@ export const PRODUCTS = [
       gift: 'Instant crowd-pleaser for busy parents, pet owners, or housewarmings.',
     },
     personas: ['gift', 'team', 'buyer', 'enthusiast'],
-    affLink: 'https://us.store.tapo.com/pages/best-deals',
+    affLink: 'https://us.store.tapo.com/products/tapo-rv50-pro-omni-dust-bag-bundle',
   },
 ];
 

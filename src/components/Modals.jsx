@@ -266,3 +266,89 @@ export function CompareModal({ items, onClose, onRemove }) {
     </div>
   );
 }
+
+export function InfoModal({ type, onClose }) {
+  useEffect(() => {
+    if (!type) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [type, onClose]);
+
+  if (!type) return null;
+
+  const content = {
+    privacy: {
+      title: 'Privacy Policy',
+      body: [
+        'OptiCartUSA does not require account registration, collect payment details, or store personal information directly on this site.',
+        'When you click an outbound deal link to the official US TP-Link Tapo Store (us.store.tapo.com), affiliate tracking parameters may be used by our affiliate partner (Impact.com) strictly to attribute qualifying purchases.',
+        'Standard hosting logs (such as IP address and browser user agent) may be processed temporarily by our hosting provider (Render) for security and uptime.',
+      ],
+    },
+    terms: {
+      title: 'Terms of Service',
+      body: [
+        'OptiCartUSA is an independent affiliate curation site highlighting TP-Link Tapo security cameras, bundles, and smart home products.',
+        'All prices, bundle contents, availability, and promotions are subject to change without notice on the official TP-Link Tapo Store. Always verify final pricing and warranty terms before checking out.',
+        'As an affiliate partner, OptiCartUSA may earn a commission on qualifying purchases made through links on this site at no additional cost to you.',
+      ],
+    },
+    contact: {
+      title: 'Contact OptiCartUSA',
+      body: [
+        'Have a question about a Tapo bundle listing, broken link, partnership, or compliance inquiry?',
+        'Reach out directly via email and we will respond as soon as possible.',
+      ],
+      email: 'tjmorrow909@gmail.com',
+    },
+  }[type];
+
+  if (!content) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={content.title}
+    >
+      <div
+        className="relative w-full max-w-lg rounded-3xl border border-brand-cyanMid/35 bg-brand-canvas p-6 shadow-glow"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-4 mb-4">
+          <h3 className="text-xl font-extrabold text-white">{content.title}</h3>
+          <button
+            onClick={onClose}
+            aria-label="Close modal"
+            className="p-2 rounded-full border border-white/15 text-slate-300 hover:text-white transition"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="space-y-3 text-sm text-slate-300 leading-relaxed">
+          {content.body.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+          {content.email && (
+            <div className="pt-2">
+              <a
+                href={`mailto:${content.email}`}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl brand-gradient-bg text-brand-canvas font-bold text-sm hover:brightness-110 transition"
+              >
+                {content.email}
+              </a>
+            </div>
+          )}
+        </div>
+        <p className="mt-5 pt-4 border-t border-white/10 text-[11px] text-slate-500">
+          Last updated: December 2026 • OptiCartUSA
+        </p>
+      </div>
+    </div>
+  );
+}
